@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservas | Cubículos de Estudio y Equipos</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Enlace de salto para navegación por teclado (WCAG 2.4.1) -->
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- FRAME 1: HEADER (Flex space-between extremo a extremo) -->
+  <header class="app-header">
+    <div class="header-inner">
+      <h1 class="brand-title">Reservas</h1>
+
+      <div class="brand-logo" role="img" aria-label="Logotipo del Sistema de Reservas">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect x="3" y="6" width="34" height="30" rx="6" fill="#1E3A8A" stroke="#93C5FD" stroke-width="2"/>
+          <path d="M3 14H37" stroke="#93C5FD" stroke-width="2"/>
+          <rect x="11" y="2" width="3.5" height="8" rx="1.75" fill="#EFF6FF"/>
+          <rect x="25.5" y="2" width="3.5" height="8" rx="1.75" fill="#EFF6FF"/>
+          <path d="M13.5 24.5L18 29L27.5 19.5" stroke="#4ADE80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main id="main-content" class="main-container">
+    <!-- Componente de Filtros en barra horizontal (Flex space-between) -->
+    <section class="filters-card" aria-labelledby="filters-title">
+      <h2 id="filters-title" class="visually-hidden">Filtros de catálogo</h2>
+
+      <form id="filters-form" class="filters-bar" novalidate>
+        <div class="filter-control">
+          <label for="filter-category">Recurso</label>
+          <select id="filter-category" name="category">
+            <option value="cubiculo" selected>Cubículo</option>
+            <option value="equipo">Equipo</option>
+          </select>
+        </div>
+
+        <div class="filter-control" id="wrapper-pabellon">
+          <label for="filter-pabellon">Pabellón</label>
+          <select id="filter-pabellon" name="pabellon">
+            <option value="todos">Todos los pabellones</option>
+          </select>
+        </div>
+
+        <div class="filter-control" id="wrapper-piso">
+          <label for="filter-piso">Piso</label>
+          <select id="filter-piso" name="piso">
+            <option value="todos">Todos los pisos</option>
+          </select>
+        </div>
+
+        <div class="filter-control is-disabled" id="wrapper-tipo-equipo">
+          <label for="filter-tipo-equipo">Tipo de equipo</label>
+          <select id="filter-tipo-equipo" name="tipoEquipo" disabled>
+            <option value="todos">Todos los equipos</option>
+            <option value="iPad">iPad</option>
+            <option value="Laptop">Laptop</option>
+          </select>
+        </div>
+      </form>
+    </section>
+
+    <!-- Estado accesible para lectores de pantalla -->
+    <div class="catalog-toolbar">
+      <p id="results-status" class="results-status" role="status" aria-live="polite">
+        Cargando catálogo...
+      </p>
+      <div class="legend" aria-hidden="true">
+        <span class="legend-item"><span class="swatch swatch-green"></span> Disponible</span>
+        <span class="legend-item"><span class="swatch swatch-red"></span> No disponible</span>
+      </div>
+    </div>
+
+    <!-- Listado de Ítems (Cubículos o Equipos) -->
+    <section aria-labelledby="catalog-heading">
+      <h2 id="catalog-heading" class="visually-hidden">Listado de recursos disponibles y ocupados</h2>
+      <ul id="catalog-list" class="catalog-list"></ul>
+    </section>
+
+    <!-- Panel secundario de reservas confirmadas en el prototipo -->
+    <section class="bookings-section" aria-labelledby="bookings-heading">
+      <div class="bookings-header">
+        <h2 id="bookings-heading">Reservas registradas (<span id="bookings-count">0</span>)</h2>
+        <button type="button" id="reset-demo-btn" class="btn-secondary-sm">
+          Restaurar datos iniciales
+        </button>
+      </div>
+      <div id="bookings-list" class="bookings-list" aria-live="polite">
+        <p class="empty-bookings">Aún no has realizado reservas en esta sesión.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- FRAME 2: MODAL DE RESERVA (Etiqueta nativa accesible <dialog>) -->
+  <dialog id="reservation-modal" class="reservation-modal" aria-labelledby="modal-title" aria-describedby="modal-desc">
+    <div class="modal-surface">
+      <header class="modal-header">
+        <div>
+          <span id="modal-badge" class="modal-badge">Cubículo</span>
+          <h2 id="modal-title" class="modal-title">Nombre del Ítem</h2>
+          <p id="modal-desc" class="modal-subtitle">Complete los datos del alumno para confirmar su reserva.</p>
+        </div>
+        <button type="button" id="modal-close-btn" class="btn-icon-close" aria-label="Cerrar ventana de reserva">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </header>
+
+      <form id="reservation-form" class="modal-body" novalidate>
+        <!-- Información del Recurso y Sede de Origen -->
+        <section class="resource-summary" aria-label="Información del recurso seleccionado">
+          <div class="summary-row">
+            <span class="summary-label">Recurso:</span>
+            <strong id="info-nombre" class="summary-value">—</strong>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Sede de origen:</span>
+            <strong id="info-sede" class="summary-value">—</strong>
+          </div>
+          <div class="summary-row" id="info-extra-row">
+            <span class="summary-label" id="info-extra-label">Ubicación:</span>
+            <strong id="info-extra-value" class="summary-value">—</strong>
+          </div>
+        </section>
+
+        <!-- Línea de Tiempo Desplegable (Solo visible para Cubículos: 07:00 a 21:00) -->
+        <section id="timeline-section" class="timeline-accordion">
+          <button
+            type="button"
+            id="timeline-toggle"
+            class="timeline-toggle-btn"
+            aria-expanded="true"
+            aria-controls="timeline-panel"
+          >
+            <span class="timeline-toggle-title">
+              Horario de reserva (07:00 - 21:00)
+              <span id="selected-slot-pill" class="slot-pill">Seleccione una hora</span>
+            </span>
+            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div id="timeline-panel" class="timeline-panel">
+            <div class="timeline-legend">
+              <span><i class="dot dot-green"></i> Disponible</span>
+              <span><i class="dot dot-red"></i> Ocupado</span>
+              <span><i class="dot dot-selected"></i> Seleccionado</span>
+            </div>
+            <div id="timeline-grid" class="timeline-grid" role="group" aria-label="Franjas horarias de 7 de la mañana a 9 de la noche">
+              <!-- Generado dinámicamente por JS -->
+            </div>
+            <p id="error-timeline" class="field-error" role="alert"></p>
+          </div>
+        </section>
+
+        <!-- Campos del Alumno -->
+        <fieldset class="student-fieldset">
+          <legend>Datos del alumno</legend>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="student-nombre">Nombre <span class="required-mark" aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="student-nombre"
+                name="nombre"
+                required
+                autocomplete="given-name"
+                placeholder="Ej. Valeria"
+                aria-describedby="error-nombre"
+              >
+              <p id="error-nombre" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="student-apellido">Apellido <span class="required-mark" aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="student-apellido"
+                name="apellido"
+                required
+                autocomplete="family-name"
+                placeholder="Ej. Mendoza"
+                aria-describedby="error-apellido"
+              >
+              <p id="error-apellido" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-field form-field-full">
+              <label for="student-codigo">Código de alumno <span class="required-mark" aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="student-codigo"
+                name="codigo"
+                required
+                placeholder="Ej. U20261489"
+                aria-describedby="error-codigo"
+              >
+              <p id="error-codigo" class="field-error" role="alert"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <footer class="modal-footer">
+          <button type="button" id="modal-cancel-btn" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="btn-primary">Confirmar reserva</button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Notificación flotante accesible -->
+  <div id="toast-notification" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
